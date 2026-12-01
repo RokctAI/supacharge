@@ -100,3 +100,10 @@ ios/
 # this public repo, so Clean HEAD skips them.
 /assets/r3_pictures/
 /assets/team/tutors/*/*/samples/
+
+# Desktop runners come from desktop_sdk, which installs them on every compose.
+# Ignored for every desktop platform so an app that later builds for another
+# one stays clean at HEAD.
+windows/
+linux/
+macos/
