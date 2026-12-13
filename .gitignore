@@ -107,3 +107,5 @@ ios/
 windows/
 linux/
 macos/
+
+android/app/src/main/res/mipmap-*/
