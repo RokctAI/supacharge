@@ -43,7 +43,7 @@ on:
 jobs:
   release:
     permissions: write-all
-    uses: RokctAI/shared-workflows/.github/workflows/universal-pipeline.yml@a1ed8107168041aa252213ddcfa5279b00697195 # shared-workflows main @ 2026-11-26
+    uses: RokctAI/shared-workflows/.github/workflows/universal-pipeline.yml@main # track shared-workflows main
     with:
       backfill_ai_notes_cutoff_version: ${{ inputs.backfill_ai_notes_cutoff_version }}
       project_type: 'flutter'
