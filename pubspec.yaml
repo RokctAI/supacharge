@@ -48,6 +48,8 @@ dependencies:
     path: .rokct/cache/productivity
   projects_sdk:
     path: .rokct/cache/projects
+  erp_sdk:
+    path: .rokct/cache/erp
   processing_sdk:
     path: .rokct/cache/processing
   desktop_sdk:
