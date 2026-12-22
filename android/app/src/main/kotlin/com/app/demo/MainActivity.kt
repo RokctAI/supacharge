@@ -130,8 +130,11 @@ class MainActivity: FlutterFragmentActivity() {
          * - NotifyLook (comms_sdk): the conversation shortcut behind every
          *   notice, so each app's notifications show its own logo large with
          *   the small icon at its corner (Ray 2026-12-20).
+         * - OnePressBridge (comms_sdk): the app as the phone's assistant app
+         *   (the `rokct.comms_sdk/one_press` channel). Only an app that
+         *   switches one press on asks it anything (Ray 2026-12-22).
          */
-        private val OPTIONAL_BRIDGES = listOf("DefaultHomeBridge", "AppChangesBridge", "SticksCallBridge", "SticksNotifyBridge", "LauncherPhoneBridge", "SticksLauncherBridge", "LauncherStickBridge", "NotifyLook")
+        private val OPTIONAL_BRIDGES = listOf("DefaultHomeBridge", "AppChangesBridge", "SticksCallBridge", "SticksNotifyBridge", "LauncherPhoneBridge", "SticksLauncherBridge", "LauncherStickBridge", "NotifyLook", "OnePressBridge")
 
         /**
          * Bridges registered with `register(FlutterEngine, Activity)`.
