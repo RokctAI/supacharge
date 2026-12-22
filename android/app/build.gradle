@@ -186,6 +186,11 @@ dependencies {
     implementation 'androidx.credentials:credentials:1.5.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
 
+    // The background release check behind UpdateWatchBridge (base_sdk
+    // NewVersionWatch): Android's own job scheduler, which runs it about
+    // twice a day with a network, also after a restart, without the app open.
+    implementation 'androidx.work:work-runtime:2.10.1'
+
     // Java 8+ API desugaring (required by flutter_local_notifications)
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
 
