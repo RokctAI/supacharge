@@ -1,0 +1,37 @@
+{
+  "_comment": "Native files Supacharge keeps its own version of. Every compose compares the rest with the SDKs and stops on an old copy. How it works: The-Rokct-Protocol core/utils/flutter/composer/README.md.",
+  "files": {
+    "android/app/src/main/AndroidManifest.xml": {
+      "template": "2b4780c1bfa6ddace629a2fc98cec94ca78be429ba8ca4fc7af56899ee2fd56c",
+      "why": "Holds the lines each composed SDK adds (permissions, activities, receivers) and the app's own entries."
+    },
+    "android/app/src/main/res/drawable-v21/notification_icon.png": {
+      "template": "ae68180e3a6d2c969770454e2d4d7a1018952b011a8a36fbdbbc33d496ce318b",
+      "why": "Supacharge's own logo."
+    },
+    "android/app/src/main/res/drawable/notification_icon.png": {
+      "template": "ae68180e3a6d2c969770454e2d4d7a1018952b011a8a36fbdbbc33d496ce318b",
+      "why": "Supacharge's own logo."
+    },
+    "android/app/src/main/res/values-night-v31/styles.xml": {
+      "template": "7ce5809c52b67acecc67e0d61f0201d822ea8356f752dfc448e20f30f2946bb8",
+      "why": "The first moment of opening still shows Android's page with the app's icon. The SDK's quieter one changes what people see, so it waits for Ray (agent queue item 714)."
+    },
+    "android/app/src/main/res/values-v31/styles.xml": {
+      "template": "5a93f0299ae45b72ffc58b593047773eb926dbd2b46b164e7426e8e65867d263",
+      "why": "The first moment of opening still shows Android's page with the app's icon. The SDK's quieter one changes what people see, so it waits for Ray (agent queue item 714)."
+    },
+    "android/app/src/main/res/values/strings.xml": {
+      "template": "d4161c550e4a6acefcbda86b5cc8d2701d7cc78dac66b3bca10a5ffd20c37623",
+      "why": "Supacharge's own app name."
+    },
+    "ios/Runner.xcodeproj/project.pbxproj": {
+      "template": "34f1ab7574820c1e145c0e0f93a6226a296b565a7d068e4fb5e3ce0d08c58c19",
+      "why": "Supacharge's own name and links in the iPhone project."
+    },
+    "ios/Runner/Info.plist": {
+      "template": "c22ccfceecf4f3d90ba495832ebfd31df4674855ffc851e626e4e24c6cfeac99",
+      "why": "Supacharge's own name and links in the iPhone project."
+    }
+  }
+}

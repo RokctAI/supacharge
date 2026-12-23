@@ -19,8 +19,10 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.READ_CALENDAR"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
     <uses-permission android:name="rokct.permission.SESSION_HANDOFF"/>
     <!-- @sdk-android-permissions-end -->
@@ -49,6 +51,12 @@
                 android:name="android.intent.action.VIEW"/>
             <data
                 android:scheme="tel"/>
+        </intent>
+        <!-- Lets this app see which installed fleet apps take a shared
+             sign-in (Android 11+ package visibility). -->
+        <intent>
+            <action
+                android:name="rokct.intent.action.SESSION_HANDOFF"/>
         </intent>
     </queries>
     <!-- Backup / device-transfer policy. allowBackup stays true so the app
@@ -166,6 +174,8 @@
         <!-- @sdk-android-application-start -->
         <activity-alias android:name=".RokctProductivityEntry" android:targetActivity=".MainActivity" android:exported="true"><meta-data android:name="io.flutter.embedding.android.NormalTheme" android:resource="@style/NormalTheme" /><intent-filter><action android:name="rokct.intent.action.PRODUCTIVITY" /><category android:name="android.intent.category.DEFAULT" /><data android:scheme="rokct" /></intent-filter></activity-alias>
         <activity android:name=".SessionHandoffActivity" android:exported="true" android:excludeFromRecents="true" android:noHistory="true" android:permission="rokct.permission.SESSION_HANDOFF" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar"><intent-filter><action android:name="rokct.intent.action.SESSION_HANDOFF"/><category android:name="android.intent.category.DEFAULT"/></intent-filter></activity>
+        <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /><action android:name="android.intent.action.QUICKBOOT_POWERON" /><action android:name="com.htc.intent.action.QUICKBOOT_POWERON" /></intent-filter></receiver>
+        <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" android:exported="false" />
         <!-- @sdk-android-application-end -->
     </application>
 </manifest>
