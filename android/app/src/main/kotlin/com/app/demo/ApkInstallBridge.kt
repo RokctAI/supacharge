@@ -113,6 +113,23 @@ object ApkInstallBridge {
         }
     }
 
+    /**
+     * The address Android's installer reads the file at. An app shell that
+     * still holds an older res/xml/apk_paths.xml does not share Download/;
+     * the file then goes through the cache folder, which every version of
+     * that list shares.
+     */
+    private fun shareable(activity: Activity, file: File): Uri {
+        val authority = "${activity.packageName}.apkprovider"
+        return try {
+            FileProvider.getUriForFile(activity, authority, file)
+        } catch (e: IllegalArgumentException) {
+            val copy = File(activity.cacheDir, file.name)
+            file.copyTo(copy, overwrite = true)
+            FileProvider.getUriForFile(activity, authority, copy)
+        }
+    }
+
     private fun install(activity: Activity, path: String?, result: MethodChannel.Result) {
         try {
             val file = path?.let { File(it) }
@@ -120,6 +137,12 @@ object ApkInstallBridge {
                 .any { file.canonicalPath.startsWith(it.canonicalPath) }
             if (file == null || !file.exists() || !inside) {
                 result.error("bad_path", "No update APK at that path", null)
+                return
+            }
+            // Half a download, or a file damaged on the way: the installer
+            // would only say "problem parsing the package".
+            if (activity.packageManager.getPackageArchiveInfo(file.path, 0) == null) {
+                result.error("bad_apk", "The update file is not a whole app", null)
                 return
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
@@ -130,7 +153,7 @@ object ApkInstallBridge {
                 result.success("needs_permission")
                 return
             }
-            val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.apkprovider", file)
+            val uri = shareable(activity, file)
             activity.startActivity(
                 Intent(Intent.ACTION_VIEW)
                     .setDataAndType(uri, "application/vnd.android.package-archive")

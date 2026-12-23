@@ -10,9 +10,10 @@ import android.os.Bundle
  * Declared in AndroidManifest.xml with
  * android:permission="rokct.permission.SESSION_HANDOFF", a signature-level
  * permission, so the system starts it only for apps signed with this app's
- * key. It shows nothing: it hands the extras to the bridge, opens the app
- * the way its launcher icon does (an app already running comes to the
- * front as it was), and finishes.
+ * key ([SessionHandoffBridge.guardIsOurs] checks that the permission is ours;
+ * if not, the app opens without the hand-off). It shows nothing: it hands the
+ * extras to the bridge, opens the app the way its launcher icon does (an app
+ * already running comes to the front as it was), and finishes.
  */
 class SessionHandoffActivity : Activity() {
 
@@ -20,7 +21,7 @@ class SessionHandoffActivity : Activity() {
         super.onCreate(savedInstanceState)
         // Only a fresh start carries a hand-off; a re-creation must not
         // deliver the same one twice.
-        if (savedInstanceState == null) {
+        if (savedInstanceState == null && SessionHandoffBridge.guardIsOurs(this)) {
             try {
                 SessionHandoffBridge.deliver(
                     intent?.getStringExtra(SessionHandoffBridge.EXTRA_CODE),

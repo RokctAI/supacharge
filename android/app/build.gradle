@@ -59,7 +59,7 @@ if (project.hasProperty('flutter.dart-defines')) {
 android {
     namespace "com.app.demo"
     compileSdkVersion 36
-    ndkVersion "28.2.13676358"
+    ndkVersion "29.0.14206865"
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -93,6 +93,11 @@ android {
         resValue "string", "facebook_client_token", dartDefines.FACEBOOK_CLIENT_TOKEN ?: ""
         resValue "string", "fb_login_protocol_scheme", dartDefines.FB_LOGIN_PROTOCOL_SCHEME ?: ""
         resValue "string", "deep_link_host", dartDefines.DEEP_LINK_URL ?: ""
+        // No app_name here. The launcher label is the HOME SDK's: it declares
+        // "app_name" in its manifest and the composer writes it into
+        // res/values/strings.xml (Ray, 2026-09-23). A CUSTOMER_APP_NAME
+        // dart-define was one value for every app type, and a resValue of the
+        // same name as a strings.xml entry is not what wins at merge time.
     }
 
     signingConfigs {
@@ -134,15 +139,14 @@ android {
 // degrades to a gms-only APK instead of hard-failing while no usable
 // AGConnect config exists: the plugin is applied only when
 // android/app/agconnect-services.json is present, parses as JSON, and
-// covers this app's package id - either via client.package_name or via an
-// entry in the appInfos array. agcp (>= 1.5.0.300) resolves the config by
-// matching the build's package id against appInfos (which lists every app
-// registered in the AGC project), falling back to client.package_name, so
-// one multi-app file can serve several apps; its process*AGCPlugin task
-// verifies exactly that and hard-fails the build on a placeholder or
-// wrong-app config. This block sits below android{} so the resolved
-// package id is available to compare against. With BUILD_HMS unset it is
-// inert and the build behaves exactly as before.
+// this app's applicationId matches its client.package_name or any entry
+// of its appInfos array - a multi-app config file lists every app of the
+// AGC project under appInfos, and agcp (>= 1.5.0.300) resolves the config
+// the same way (appInfos first, client block as fallback), hard-failing
+// the build on a placeholder or wrong-app config. This block sits below
+// android{} so
+// the resolved applicationId is available to compare against. With
+// BUILD_HMS unset it is inert and the build behaves exactly as before.
 if (System.getenv("BUILD_HMS") == "true") {
     def agcFile = file('agconnect-services.json')
     if (!agcFile.exists()) {
@@ -156,12 +160,12 @@ if (System.getenv("BUILD_HMS") == "true") {
         }
         if (agcJson != null) {
             def appId = android.defaultConfig.applicationId
-            def agcClientPackage = agcJson?.client?.package_name ?: ''
-            def agcAppInfosMatch = (agcJson?.appInfos?.any { it?.package_name == appId }) ?: false
-            if ((agcClientPackage && agcClientPackage == appId) || agcAppInfosMatch) {
+            def agcPackageName = agcJson?.client?.package_name ?: ''
+            def inAppInfos = agcJson?.appInfos?.any { it?.package_name == appId } ?: false
+            if ((agcPackageName && agcPackageName == appId) || inAppInfos) {
                 apply plugin: 'com.huawei.agconnect'
             } else {
-                logger.warn("BUILD_HMS: agconnect-services.json does not cover this app's package id '${appId}' (neither client.package_name '${agcClientPackage}' nor any appInfos entry matches) - skipping AGConnect plugin (gms-only build)")
+                logger.warn("BUILD_HMS: agconnect-services.json matches this app's package id '${appId}' in neither its client block (package_name '${agcPackageName}') nor any appInfos entry - skipping AGConnect plugin (gms-only build)")
             }
         }
     }
@@ -169,6 +173,13 @@ if (System.getenv("BUILD_HMS") == "true") {
 
 flutter {
     source '../..'
+}
+
+// home_widget asks for androidx.glance:glance-appwidget:1.+, which now
+// resolves to 1.3.0-alpha02 and needs compileSdk 37 (the Radio release failed
+// on checkReleaseAarMetadata, 2026-12-14). Hold it on the last stable line.
+configurations.configureEach {
+    resolutionStrategy.force 'androidx.glance:glance-appwidget:1.1.1'
 }
 
 dependencies {

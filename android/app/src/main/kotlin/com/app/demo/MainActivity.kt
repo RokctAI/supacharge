@@ -1,6 +1,7 @@
 package com.app.demo
 
 import android.app.Activity
+import android.content.Intent
 import android.util.Log
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -8,6 +9,17 @@ import io.flutter.plugin.common.BinaryMessenger
 import java.lang.reflect.Modifier
 
 class MainActivity: FlutterFragmentActivity() {
+
+    /**
+     * The phone's assistant button pressed while the app is already open
+     * comes in here, not through a new start. Kept as the activity's intent,
+     * so comms_sdk's OnePressBridge can tell the app about the press. Only
+     * this one: the others have their own listeners.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == Intent.ACTION_ASSIST) setIntent(intent)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
