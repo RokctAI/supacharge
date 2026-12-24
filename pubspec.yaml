@@ -50,6 +50,8 @@ dependencies:
     path: .rokct/cache/projects
   erp_sdk:
     path: .rokct/cache/erp
+  telephony_sdk:
+    path: .rokct/cache/telephony
   processing_sdk:
     path: .rokct/cache/processing
   desktop_sdk:
