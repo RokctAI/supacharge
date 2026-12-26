@@ -60,15 +60,27 @@ object RestoreCredentialBridge {
      */
     private const val RESTORE_PREFS = "rokct_restore_credentials"
     private const val KEY_RESTORE_PENDING = "restore_finished_pending"
+    private const val KEY_MARK = "mark"
 
     private val mainExecutor: Executor = Executor { command ->
         Handler(Looper.getMainLooper()).post(command)
     }
 
     fun register(messenger: BinaryMessenger, activity: Activity) {
+        keepMark(activity)
         MethodChannel(messenger, CHANNEL).setMethodCallHandler { call, result ->
             handle(call, result, activity)
         }
+    }
+
+    /**
+     * Makes RESTORE_PREFS at the first start. It is the only file that
+     * Android copies (res/xml/data_extraction_rules.xml), and without a copy
+     * there is no restore to be told of. Never put anything of a person in it.
+     */
+    private fun keepMark(context: Context) {
+        val prefs = context.getSharedPreferences(RESTORE_PREFS, Context.MODE_PRIVATE)
+        if (!prefs.contains(KEY_MARK)) prefs.edit().putBoolean(KEY_MARK, true).apply()
     }
 
     /**
