@@ -2,7 +2,7 @@
   "_comment": "Native files Supacharge keeps its own version of. Every compose compares the rest with the SDKs and stops on an old copy. How it works: The-Rokct-Protocol core/utils/flutter/composer/README.md.",
   "files": {
     "android/app/src/main/AndroidManifest.xml": {
-      "template": "2b4780c1bfa6ddace629a2fc98cec94ca78be429ba8ca4fc7af56899ee2fd56c",
+      "template": "19629db93cd5ae5ee63b254945675c1c6f141c3690dfcc38013330f8181bd486",
       "why": "Holds the lines each composed SDK adds (permissions, activities, receivers) and the app's own entries."
     },
     "android/app/src/main/res/drawable-v21/notification_icon.png": {
