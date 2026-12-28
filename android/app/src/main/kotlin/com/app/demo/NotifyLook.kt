@@ -33,6 +33,11 @@ import io.flutter.plugin.common.MethodChannel
  * base_sdk's template must compile in an app composed without comms_sdk.
  * Registered by base_sdk MainActivity's OPTIONAL_BRIDGES.
  *
+ * Each conversation stands by itself in the shade ([alone]). Android takes the
+ * small icon and the app's name off notices that share a group and puts them
+ * on a heading above it, so a group would undo the look as soon as two people
+ * write (Ray 2026-12-28: "Did notification reverted back to this").
+ *
  * Android 10 and older, or a launcher that takes no shortcuts, get the plain
  * notice with the same words: [conversation] returns null and nothing else
  * changes.
@@ -80,6 +85,14 @@ object NotifyLook {
     @JvmStatic
     fun appName(context: Context): String =
         context.applicationInfo.loadLabel(context.packageManager).toString()
+
+    /**
+     * The group of a notice in conversation [shortcut]: its own, never shared
+     * and without a heading. Android gathers four notices without any group
+     * under a heading of its own, so none is left without one.
+     */
+    @JvmStatic
+    fun alone(shortcut: String): String = "alone.$shortcut"
 
     /** Who a notice is from: [name], kept apart from other senders by [key]. */
     @JvmStatic
@@ -135,6 +148,7 @@ object NotifyLook {
                     .addMessage(text, at, person(name, shortcut)),
             )
             .setShortcutId(shortcut)
+            .setGroup(alone(shortcut))
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
     }
 
