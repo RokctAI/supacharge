@@ -27,7 +27,8 @@ import io.flutter.plugin.common.MethodChannel
  * - comms_sdk's LocalNotifications (alerts, pushes shown while the app is
  *   open, reminders), through the `rokct.comms_sdk/notify_look` channel
  *   (comms_sdk's Dart NotifyLook).
- * - SticksNotifyBridge (agent_sdk): each Stick's chat.
+ * - SticksNotifyBridge (agent_sdk): each Stick's chat, with the Stick's own
+ *   drawing in place of the logo.
  *
  * base_sdk's update notice (UpdateWatchBridge) draws the same look itself:
  * base_sdk's template must compile in an app composed without comms_sdk.
@@ -100,22 +101,29 @@ object NotifyLook {
 
     /**
      * Makes (or refreshes) the long-lived shortcut [id] that turns a
-     * notification into a conversation headed by [name], with the app's own
-     * launcher icon as its large logo. Opening it just opens the app.
+     * notification into a conversation headed by [name]. Its large picture is
+     * [face], the drawing of whoever writes, or without one the app's own
+     * launcher icon. Opening it just opens the app.
      * Returns [id] for setShortcutId, or null below Android 11 or when the
      * shortcut can't be made; the notice is then a plain one.
      */
     @JvmStatic
     @JvmOverloads
-    fun conversation(context: Context, id: String, name: String, person: Person = person(name, id)): String? {
+    fun conversation(context: Context, id: String, name: String, person: Person = person(name, id), face: IconCompat? = null): String? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || id.isEmpty() || name.isEmpty()) return null
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
-        return try {
+        val logo = IconCompat.createWithResource(context, context.applicationInfo.icon)
+        // A picture that the phone refuses must not cost the look.
+        return (if (face == null) null else push(context, id, name, person, face, launch)) ?: push(context, id, name, person, logo, launch)
+    }
+
+    private fun push(context: Context, id: String, name: String, person: Person, icon: IconCompat, launch: Intent): String? =
+        try {
             val info = ShortcutInfoCompat.Builder(context, id)
                 .setShortLabel(name)
                 .setLongLived(true)
                 .setPerson(person)
-                .setIcon(IconCompat.createWithResource(context, context.applicationInfo.icon))
+                .setIcon(icon)
                 .setIntent(launch.setAction(Intent.ACTION_MAIN))
                 .build()
             ShortcutManagerCompat.pushDynamicShortcut(context, info)
@@ -123,7 +131,6 @@ object NotifyLook {
         } catch (e: Exception) {
             null
         }
-    }
 
     /**
      * Draws a one-message notice in the shared look: [text] from [sender]
